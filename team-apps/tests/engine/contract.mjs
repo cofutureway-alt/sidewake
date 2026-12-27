@@ -104,7 +104,7 @@ test('compiled Rust engine: authenticated v2 profiles, encrypted pairing, durabl
       public_key: publicKey.export({ type: 'spki', format: 'der' }).subarray(-32),
     }),
   );
-  let response = await request('/team/pairing', {
+  const response = await request('/team/pairing', {
     method: 'POST',
     profile,
     body: { pairing_base64: pairing.toString('base64'), addresses: ['10.77.0.2:49152'] },
@@ -119,13 +119,17 @@ test('compiled Rust engine: authenticated v2 profiles, encrypted pairing, durabl
   const operation = randomUUID(),
     form = new FormData();
   form.set('ipa', new Blob(['not-dispatched-without-an-account']), 'test.ipa');
-  response = await request('/team/install', {
+  // The engine refuses before it has read the file, so its answer can be lost while the file is
+  // still being sent. The portal relies on the receipt, which must be there either way.
+  const refusal = await request('/team/install', {
     method: 'POST',
     profile,
     body: form,
     headers: engineHeaders('Operation', operation),
-  });
-  assert.equal(response.status, 400, 'No Apple account means no Apple/network signing call');
+  }).catch((error) => error);
+  if (refusal instanceof Response)
+    assert.equal(refusal.status, 400, 'No Apple account means no Apple/network signing call');
+  else assert.match(refusal.cause?.code ?? String(refusal), /^(EPIPE|ECONNRESET|UND_ERR_SOCKET)$/);
   state = await (await request('/team/state', { profile })).json();
   assert.equal(state.operation.id, operation);
   assert.equal(state.operation.ok, false);

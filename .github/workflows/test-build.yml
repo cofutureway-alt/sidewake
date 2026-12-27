@@ -38,6 +38,11 @@ jobs:
         run: |
           npm ci
           npm run test:engine
+      - name: Start it the way a person does
+        if: runner.os == 'Linux'
+        run: |
+          sh start.sh &
+          curl -fsS --retry 60 --retry-delay 2 --retry-connrefused -o /dev/null http://127.0.0.1:4311/
 
   windows-app:
     runs-on: windows-latest
