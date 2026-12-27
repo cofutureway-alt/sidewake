@@ -169,10 +169,11 @@ test(
     };
     const attempt = async ({ archive, sum, build = false }) => {
       const { engineDir, bin } = project(t);
+      // Made once: a second archive would carry other file times and so another checksum.
+      const bytes = archive(engineVersion(engineDir));
       const asked = [];
       const fetchImpl = async (url) => {
         asked.push(url.replace(`${RELEASES}/v9.9.9/`, ''));
-        const bytes = archive(engineVersion(engineDir));
         const hash = sum ?? createHash('sha256').update(bytes).digest('hex');
         return new Response(url.endsWith('SHA256SUMS') ? `${hash}  ${name}\n` : bytes);
       };
