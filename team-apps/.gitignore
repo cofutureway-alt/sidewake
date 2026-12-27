@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.data/
+.env
+*.tsbuildinfo
+connector/bin/
+artifacts/
+deploy/.env
+deploy/runtime/
+deliveries/
+backups/
+*.sqlite*
+*.ipa
+.video_agent/
+__pycache__/
+*.pyc
+connector/target/

@@ -1,0 +1,90 @@
+# Sidewake on one Linux host. HTTPS is not part of this file: put your own reverse proxy in front of
+# the portal (deploy/Caddyfile is an example). See deploy/README.md for every setting.
+#
+# The nested defaults read the variable names used by earlier installations, so an existing .env
+# keeps working. Read "Upgrading from an earlier installation" before upgrading.
+name: sidewake
+services:
+  portal:
+    build: { context: ../.., dockerfile: team-apps/Dockerfile }
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      SIDEWAKE_ORIGIN: ${SIDEWAKE_ORIGIN:-${ETSAWAA_ORIGIN:?SIDEWAKE_ORIGIN is required (public HTTPS address)}}
+      SIDEWAKE_DATA_DIR: /data
+      SIDEWAKE_LISTEN_HOST: ${SIDEWAKE_LISTEN_HOST:-${ETSAWAA_LISTEN_HOST:-127.0.0.1}}
+      SIDEWAKE_TRUST_PROXY: ${SIDEWAKE_TRUST_PROXY:-${ETSAWAA_TRUST_PROXY:-loopback}}
+      SIDEWAKE_MASTER_KEY: ${SIDEWAKE_MASTER_KEY:-${ETSAWAA_MASTER_KEY:?SIDEWAKE_MASTER_KEY is required}}
+      SIDEWAKE_SETUP_TOKEN: ${SIDEWAKE_SETUP_TOKEN:-${ETSAWAA_SETUP_TOKEN:?SIDEWAKE_SETUP_TOKEN is required}}
+      SIDEWAKE_ALLOW_PRIVATE_LINKS: ${SIDEWAKE_ALLOW_PRIVATE_LINKS:-}
+      SIDEWAKE_CONNECTOR_URL: ${SIDEWAKE_CONNECTOR_URL:-}
+      ALTKEEPER_URL: http://127.0.0.1:8787
+      ALTKEEPER_PIN: ${ALTKEEPER_PIN:?ALTKEEPER_PIN is required}
+      SIDEWAKE_WG_PUBLIC_KEY: ${SIDEWAKE_WG_PUBLIC_KEY:-${ETSAWAA_WG_PUBLIC_KEY:?SIDEWAKE_WG_PUBLIC_KEY is required}}
+      SIDEWAKE_WG_ENDPOINT: ${SIDEWAKE_WG_ENDPOINT:-${ETSAWAA_WG_ENDPOINT:?SIDEWAKE_WG_ENDPOINT is required}}
+      SIDEWAKE_WG_PREFIX: ${SIDEWAKE_WG_PREFIX:-${ETSAWAA_WG_PREFIX:-10.77.0}}
+      SIDEWAKE_AWG_JC: ${SIDEWAKE_AWG_JC:-${ETSAWAA_AWG_JC:-}}
+      SIDEWAKE_AWG_JMIN: ${SIDEWAKE_AWG_JMIN:-${ETSAWAA_AWG_JMIN:-}}
+      SIDEWAKE_AWG_JMAX: ${SIDEWAKE_AWG_JMAX:-${ETSAWAA_AWG_JMAX:-}}
+      SIDEWAKE_AWG_S1: ${SIDEWAKE_AWG_S1:-${ETSAWAA_AWG_S1:-}}
+      SIDEWAKE_AWG_S2: ${SIDEWAKE_AWG_S2:-${ETSAWAA_AWG_S2:-}}
+      SIDEWAKE_AWG_H1: ${SIDEWAKE_AWG_H1:-${ETSAWAA_AWG_H1:-}}
+      SIDEWAKE_AWG_H2: ${SIDEWAKE_AWG_H2:-${ETSAWAA_AWG_H2:-}}
+      SIDEWAKE_AWG_H3: ${SIDEWAKE_AWG_H3:-${ETSAWAA_AWG_H3:-}}
+      SIDEWAKE_AWG_H4: ${SIDEWAKE_AWG_H4:-${ETSAWAA_AWG_H4:-}}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-0}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    volumes: [./runtime/portal:/data]
+    tmpfs: ['/tmp:size=128m,mode=1777']
+    depends_on: [engine]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://'+(process.env.SIDEWAKE_LISTEN_HOST||'127.0.0.1')+':4311/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  engine:
+    build: { context: ../.., dockerfile: engine/Dockerfile }
+    user: '10001:10001'
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    environment:
+      ALTKEEPER_WEB_PIN: ${ALTKEEPER_PIN:?ALTKEEPER_PIN is required}
+      ALTKEEPER_VAULT_KEY: ${ALTKEEPER_VAULT_KEY:?ALTKEEPER_VAULT_KEY is required}
+      ALTKEEPER_NO_USB: '1'
+      ALTKEEPER_NO_AUTO_PAIR: '1'
+      ALTKEEPER_NO_LOCAL_ANISETTE: ${ENGINE_NO_LOCAL_ANISETTE:-1}
+      ALTKEEPER_ANISETTE_URL: ${ALTKEEPER_ANISETTE_URL:-}
+      ALTKEEPER_LANG: en
+    volumes: [./runtime/engine:/data]
+    tmpfs: ['/tmp:size=4g,mode=1777']
+    command: [serve, --bind, '127.0.0.1:8787']
+  vpn-agent:
+    build: { context: ../.., dockerfile: team-apps/Dockerfile }
+    user: '0:0'
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, DAC_OVERRIDE]
+    security_opt: [no-new-privileges:true]
+    environment:
+      SIDEWAKE_DATA_DIR: /data
+      SIDEWAKE_WG_INTERFACE: ${SIDEWAKE_WG_INTERFACE:-${ETSAWAA_WG_INTERFACE:-wg-sidewake}}
+      SIDEWAKE_WG_TOOL: ${SIDEWAKE_WG_TOOL:-${ETSAWAA_WG_TOOL:-wg}}
+    volumes: [./runtime/portal/vpn:/data/vpn]
+    command: [node, server/vpn-agent.mjs]

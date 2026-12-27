@@ -1,0 +1,289 @@
+.home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: max(620px, calc(100dvh - 92px));
+}
+.stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 56px;
+  align-items: end;
+  padding: 0 var(--gutter);
+}
+.hero {
+  display: grid;
+  --hero-width: min(62vw, 900px);
+}
+.slide {
+  grid-area: 1 / 1;
+  align-self: end;
+  visibility: hidden;
+  opacity: 0;
+  filter: blur(26px);
+  transform: scale(1.05);
+  transform-origin: 20% 60%;
+  transition:
+    opacity 0.45s ease,
+    filter 0.5s ease,
+    transform 0.6s var(--ease),
+    visibility 0s 0.5s;
+}
+.slide.on {
+  visibility: visible;
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  transition:
+    opacity 0.7s ease 0.1s,
+    filter 0.8s ease 0.1s,
+    transform 0.9s var(--ease) 0.1s,
+    visibility 0s;
+}
+.slide h1,
+.app-main h1 {
+  /* Above the shadow of the icon. */
+  position: relative;
+  margin: 28px 0 20px -0.012em;
+  font-size: clamp(48px, calc(var(--hero-width) / var(--length, 9) * 1.75), 140px);
+  line-height: 0.96;
+}
+.slide.is-start h1 {
+  font-size: clamp(52px, 8.4vw, 124px);
+}
+.say {
+  max-width: 30em;
+  font-size: 22px;
+  line-height: 32px;
+  text-wrap: balance;
+}
+.slide .say {
+  min-height: 64px;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  min-height: 60px;
+}
+.aside {
+  max-width: 40em;
+  margin-top: 16px;
+  color: var(--amber);
+  text-wrap: pretty;
+}
+.aside .text-btn {
+  color: var(--cloud);
+}
+
+.phones {
+  padding: 12px;
+  border-radius: var(--radius-panel);
+  max-height: min(560px, 70vh);
+  overflow: auto;
+  animation: pull 0.9s var(--ease) 0.15s backwards;
+}
+.phones h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 6px 8px 12px;
+}
+.phone-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  transition: background 0.35s;
+}
+.phone-row:hover {
+  background: var(--wash);
+}
+.phone-row.on {
+  background: var(--wash-on);
+}
+.phone-row strong,
+.phone-row small {
+  display: block;
+}
+.phone-row strong {
+  font-size: 18px;
+}
+.phone-row .is-low {
+  color: var(--amber);
+}
+.mini-phone {
+  width: 44px;
+  height: 84px;
+  padding: 12px 5px 5px;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  align-content: start;
+  background: var(--ink-deep);
+  box-shadow: 0 0 0 1.5px rgb(247 249 245 / 0.5);
+}
+.mini-phone .app-icon {
+  height: auto;
+}
+.is-away .mini-phone .app-icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.dock {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(196px, 1fr);
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(247 249 245 / 0.3) transparent;
+  gap: 6px;
+  margin: 36px var(--gutter) 40px;
+  padding: 14px;
+  border-radius: var(--radius-panel);
+  animation: pull 0.9s var(--ease) 0.25s backwards;
+}
+.dock-item {
+  display: grid;
+  grid-template-columns: var(--dock-icon) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 18px;
+  transition: background 0.35s;
+}
+.dock-item:hover {
+  background: var(--wash);
+}
+.dock-item.on {
+  background: var(--wash-on);
+}
+.dock-item > span:last-child {
+  min-width: 0;
+}
+.dock-item strong,
+.dock-item small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dock-item .app-icon,
+.dock-add {
+  transition: transform 0.5s var(--ease);
+}
+.dock-item:hover .app-icon,
+.dock-item:hover .dock-add {
+  transform: scale(1.07);
+}
+.dock-item .week,
+.dock-item .bar-track {
+  margin-top: 8px;
+  max-width: 116px;
+}
+.dock-item .bar-track {
+  height: 4px;
+}
+.dock-add {
+  width: var(--dock-icon);
+  height: var(--dock-icon);
+  border-radius: 23%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1.5px rgb(247 249 245 / 0.4);
+}
+
+@media (max-width: 1180px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 32px;
+  }
+  .hero {
+    --hero-width: 54vw;
+  }
+}
+@media (max-width: 980px) {
+  .phones {
+    display: none;
+  }
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    --hero-width: 88vw;
+  }
+}
+@media (max-width: 760px) {
+  .home {
+    min-height: calc(100dvh - 176px);
+  }
+  .slide h1,
+  .app-main h1 {
+    margin: 20px 0 12px -0.012em;
+    font-size: clamp(40px, calc(var(--hero-width) / var(--length, 9) * 1.7), 76px);
+  }
+  .slide.is-start h1 {
+    font-size: 56px;
+  }
+  .say {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .slide .say {
+    min-height: 78px;
+  }
+  .acts {
+    margin-top: 16px;
+  }
+  .acts > .btn {
+    flex: 1;
+    padding: 0 16px;
+  }
+  .dock {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0 0;
+    padding: 4px 12px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .dock-item {
+    display: block;
+    flex: 0 0 100px;
+    padding: 10px;
+    text-align: center;
+  }
+  .dock-item .app-icon,
+  .dock-add {
+    margin: 0 auto 8px;
+  }
+  .dock-item strong {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .dock-item small {
+    display: none;
+  }
+  .dock-item .week {
+    justify-content: center;
+    margin-top: 6px;
+  }
+  .dock-item .week i {
+    width: 7px;
+  }
+  .dock-item .bar-track {
+    margin: 6px auto 0;
+    width: 66px;
+  }
+}

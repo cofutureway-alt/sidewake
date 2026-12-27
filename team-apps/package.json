@@ -1,0 +1,61 @@
+{
+  "name": "sidewake",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"node --watch server/index.mjs\" \"vite\"",
+    "build": "tsc -b && vite build",
+    "start": "node server/index.mjs",
+    "demo": "node scripts/demo.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test \"tests/unit/**/*.test.mjs\" \"tests/integration/**/*.test.mjs\"",
+    "test:unit": "node --test \"tests/unit/**/*.test.mjs\"",
+    "test:integration": "node --test \"tests/integration/**/*.test.mjs\"",
+    "test:engine": "node --test tests/engine/contract.mjs",
+    "local": "node scripts/local.mjs",
+    "engine": "node ../engine/get.mjs",
+    "init:local": "node scripts/init-local.mjs",
+    "start:full": "node scripts/start-stack.mjs",
+    "dev:full": "node scripts/start-stack.mjs --dev",
+    "vpn:agent": "node server/vpn-agent.mjs",
+    "backup": "node scripts/backup.mjs backup",
+    "restore": "node scripts/backup.mjs restore",
+    "format": "prettier --write server tests scripts web/src"
+  },
+  "dependencies": {
+    "bplist-parser": "0.7.0",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "helmet": "8.3.0",
+    "multer": "2.5.0",
+    "nodemailer": "10.6.1",
+    "plist": "5.1.2",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "concurrently": "10.0.7",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  },
+  "description": "Install, update and renew your team's iPhone apps from one place.",
+  "license": "MIT",
+  "homepage": "https://github.com/cofutureway-alt/sidewake",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cofutureway-alt/sidewake.git"
+  },
+  "bugs": "https://github.com/cofutureway-alt/sidewake/issues",
+  "author": "Moamen Mohamed"
+}

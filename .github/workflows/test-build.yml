@@ -1,0 +1,53 @@
+# Tests the engine (Ubuntu and Windows) and the Windows app.
+name: test-build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: rustup toolchain install stable --profile minimal
+      - name: Get the patched engine source
+        run: node engine/source.mjs "${{ runner.temp }}/engine-source"
+      - run: cargo test --locked
+        working-directory: ${{ runner.temp }}/engine-source
+      # The test run above does not include the vendored isideload unit tests.
+      - run: cargo test --locked -p isideload --lib
+        working-directory: ${{ runner.temp }}/engine-source
+      - name: Release build
+        run: node engine/get.mjs --build
+      - name: Check the engine against the portal
+        working-directory: team-apps
+        run: |
+          npm ci
+          npm run test:engine
+
+  windows-app:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: team-apps/connector
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal -c clippy -c rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: ./build.ps1

@@ -1,0 +1,38 @@
+# build
+/engine/bin/
+/.build-cache/
+node_modules/
+*.tsbuildinfo
+/team-apps/dist/
+/team-apps/connector/target/
+/team-apps/connector/bin/
+
+# secrets and device data: never in the repository
+rp-pairing*.plist
+*.mobiledevicepairing
+*pairingFile*.plist
+pin.txt
+account.json
+/state/
+*.p12
+*.pem
+*.key
+*.mobileprovision
+.env
+
+# portal data and packaged builds
+.data/
+/team-apps/deliveries/
+/team-apps/deploy/runtime/
+
+# app packages, databases, backups and tool output
+*.ipa
+*.sqlite*
+*.db
+backups/
+.video_agent/
+
+# macOS
+.DS_Store
+
+*.log

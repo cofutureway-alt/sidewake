@@ -1,0 +1,73 @@
+# Sidewake on a Linux computer at home or in the office: phones are found on the same Wi-Fi.
+# No VPN, no HTTPS. For a server somewhere else use compose.yaml and install.sh.
+# From team-apps/:  npm ci && npm run init:local
+#                   docker compose --env-file .env -f deploy/compose.local.yaml up -d --build
+name: sidewake-local
+services:
+  # Named volumes start out owned by root; both services run as user 10001.
+  volumes-owner:
+    build: &portal-build { context: ../.., dockerfile: team-apps/Dockerfile }
+    image: sidewake-local-portal
+    user: '0:0'
+    network_mode: none
+    command: [chown, -R, '10001:10001', /portal, /engine]
+    volumes: [portal:/portal, engine:/engine]
+  portal:
+    build: *portal-build
+    image: sidewake-local-portal
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    environment:
+      # The image says production, which would demand HTTPS.
+      NODE_ENV: development
+      SIDEWAKE_NETWORK: wifi
+      SIDEWAKE_DATA_DIR: /data
+      # 0.0.0.0 opens the portal to the local network; it then needs the setup token.
+      SIDEWAKE_LISTEN_HOST: ${SIDEWAKE_LISTEN_HOST:-127.0.0.1}
+      SIDEWAKE_SETUP_TOKEN: ${SIDEWAKE_SETUP_TOKEN:-}
+      SIDEWAKE_MASTER_KEY: ${SIDEWAKE_MASTER_KEY:-${ETSAWAA_MASTER_KEY:?run npm run init:local first}}
+      SIDEWAKE_ALLOW_PRIVATE_LINKS: ${SIDEWAKE_ALLOW_PRIVATE_LINKS:-}
+      SIDEWAKE_CONNECTOR_URL: ${SIDEWAKE_CONNECTOR_URL:-}
+      ALTKEEPER_URL: http://127.0.0.1:8787
+      ALTKEEPER_PIN: ${ALTKEEPER_PIN:?run npm run init:local first}
+    volumes: [portal:/data]
+    tmpfs: ['/tmp:size=128m,mode=1777']
+    depends_on:
+      engine: { condition: service_started }
+      volumes-owner: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://'+process.env.SIDEWAKE_LISTEN_HOST+':4311/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  engine:
+    build: { context: ../.., dockerfile: engine/Dockerfile }
+    user: '10001:10001'
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    environment:
+      ALTKEEPER_WEB_PIN: ${ALTKEEPER_PIN:?run npm run init:local first}
+      ALTKEEPER_VAULT_KEY: ${ALTKEEPER_VAULT_KEY:?run npm run init:local first}
+      ALTKEEPER_NO_USB: '1'
+      ALTKEEPER_NO_AUTO_PAIR: '1'
+      ALTKEEPER_NO_LOCAL_ANISETTE: '1'
+      ALTKEEPER_ANISETTE_URL: ${ALTKEEPER_ANISETTE_URL:-}
+      ALTKEEPER_LANG: en
+    volumes: [engine:/data]
+    tmpfs: ['/tmp:size=4g,mode=1777']
+    command: [serve, --bind, '127.0.0.1:8787']
+    depends_on:
+      volumes-owner: { condition: service_completed_successfully }
+volumes:
+  portal:
+  engine:

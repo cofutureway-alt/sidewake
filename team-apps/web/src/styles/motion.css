@@ -1,0 +1,127 @@
+/* Everything arrives the same way: from out of focus to sharp. */
+@keyframes pull {
+  from {
+    opacity: 0;
+    filter: blur(22px);
+    transform: translateY(18px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(44px);
+    transform: scale(1.18);
+  }
+}
+@keyframes arrive-soft {
+  from {
+    opacity: 0;
+    filter: blur(30px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes light-up {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes drift {
+  from {
+    transform: rotate(-5deg) translateX(-3%);
+  }
+  to {
+    transform: rotate(6deg) translateX(3%);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes ripple {
+  to {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(380%);
+  }
+}
+@keyframes turn {
+  from {
+    transform: rotate(-8deg) scale(0.96);
+  }
+  to {
+    transform: rotate(10deg) scale(1.06);
+  }
+}
+
+/* Moving between pages */
+@keyframes leave {
+  to {
+    opacity: 0;
+    filter: blur(20px);
+    transform: scale(0.985);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    filter: blur(24px);
+    transform: scale(1.02);
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-old(page) {
+  animation: leave 0.22s ease-in both;
+}
+::view-transition-new(page) {
+  animation: enter 0.55s var(--ease) 0.06s both;
+}
+::view-transition-group(tab),
+::view-transition-group(app-icon) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease);
+}
+::view-transition-group(app-icon) {
+  z-index: 2;
+}
+::view-transition-group(top) {
+  z-index: 1;
+}
+::view-transition-old(top),
+::view-transition-old(tab) {
+  display: none;
+}
+::view-transition-new(top),
+::view-transition-new(tab) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

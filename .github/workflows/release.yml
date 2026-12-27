@@ -1,0 +1,108 @@
+# A pushed `v*` tag makes a GitHub release with the Windows app, the engine for Windows and Linux,
+# and SHA256SUMS. engine/get.mjs downloads the engine from here. The Windows programs are not code
+# signed.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # get.mjs looks for the release named after the portal's version.
+  version:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag
+        run: |
+          expected="v$(node -p "require('./team-apps/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match team-apps/package.json ($expected)."
+            exit 1
+          fi
+
+  test:
+    needs: [version]
+    uses: ./.github/workflows/test-build.yml
+
+  portal:
+    needs: [version]
+    uses: ./.github/workflows/portal.yml
+
+  windows:
+    needs: [test, portal]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: rustup toolchain install stable --profile minimal
+      - name: Build the Windows app
+        run: ./team-apps/connector/build.ps1
+      - name: Build the engine
+        run: node engine/get.mjs --build
+      - name: Collect
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item team-apps/connector/bin/Sidewake-Connector.exe dist/
+          & "$env:SystemRoot\System32\tar.exe" -czf dist/sidewake-engine-windows-x64.tar.gz -C engine/bin altkeeper.exe ALTKEEPER-LICENSE ALTKEEPER-THIRD-PARTY-NOTICES.md version.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-windows
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  linux:
+    needs: [test, portal]
+    # ubuntu-22.04: an older glibc, so the binary also runs on less recent distributions.
+    strategy:
+      matrix:
+        include:
+          - { arch: x64, os: ubuntu-22.04 }
+          - { arch: arm64, os: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: rustup toolchain install stable --profile minimal
+      - run: node engine/get.mjs --build
+      - run: |
+          mkdir dist
+          tar -czf dist/sidewake-engine-linux-${{ matrix.arch }}.tar.gz -C engine/bin \
+            altkeeper ALTKEEPER-LICENSE ALTKEEPER-THIRD-PARTY-NOTICES.md version.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          pattern: dist-*
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE: https://github.com/${{ github.repository }}/tree/${{ github.sha }}
+        run: |
+          notes="The engine is AltKeeper, under the MIT licence; the licence and third-party notices are inside each engine archive. It includes an MPL-2.0 part that we modify: run \`node engine/source.mjs <folder>\` from $SOURCE/engine to get its source. Windows app notices: $SOURCE/team-apps/connector/THIRD-PARTY.md"
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --notes "$notes"

@@ -1,0 +1,179 @@
+.import-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 92px);
+}
+.import-start,
+.import-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px var(--gutter) 48px;
+  max-width: 1160px;
+}
+.import-start h1 {
+  font-size: clamp(56px, 9vw, 132px);
+  line-height: 0.94;
+  margin: 0 0 20px -0.03em;
+}
+.import-start .say {
+  margin-bottom: 32px;
+}
+.import-start.is-over::after {
+  content: 'Drop the IPA file';
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(16 29 36 / 0.6);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  font-size: clamp(40px, 7vw, 88px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  animation: fade 0.25s backwards;
+}
+.import-start.is-over > * {
+  pointer-events: none;
+}
+.link-form {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 10px 10px 26px;
+  border-radius: 24px;
+  animation: pull 0.8s var(--ease) 0.08s backwards;
+}
+.link-form:focus-within {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+.link-form input {
+  min-height: 64px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 24px;
+}
+.link-form .btn {
+  min-height: 64px;
+  border-radius: 16px;
+}
+.import-start .form-error {
+  margin-top: 16px;
+  font-size: 18px;
+}
+.import-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-top: 24px;
+  animation: pull 0.8s var(--ease) 0.16s backwards;
+}
+.import-options .switch {
+  gap: 28px;
+}
+
+.import-blank {
+  width: var(--hero-icon);
+  height: var(--hero-icon);
+  border-radius: 23%;
+  background:
+    radial-gradient(70% 70% at 30% 25%, var(--mint), transparent 72%),
+    radial-gradient(80% 80% at 80% 90%, var(--amber), transparent 65%), var(--pine);
+  transition: filter 0.9s var(--ease);
+  animation: turn 7s ease-in-out infinite alternate;
+}
+.import-blank.is-failed {
+  background: rgb(247 249 245 / 0.2);
+  animation: none;
+  filter: blur(18px);
+}
+.import-stage h1 {
+  margin: 28px 0 12px -0.03em;
+  font-size: clamp(72px, 13vw, 200px);
+  line-height: 0.92;
+  letter-spacing: -0.065em;
+}
+.import-blank.is-failed + h1 {
+  font-size: clamp(48px, 8vw, 112px);
+}
+.import-stage .bar-track {
+  margin-top: 28px;
+  max-width: 760px;
+  height: 8px;
+  border-radius: 4px;
+}
+.import-stage .aside {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.import-review {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: 56px;
+  align-items: start;
+  padding: 5vh var(--gutter) 24px;
+}
+.import-found h1 {
+  margin: 28px 0 20px -0.012em;
+  font-size: clamp(48px, 7vw, 108px);
+  line-height: 0.96;
+}
+.import-found .facts {
+  margin-top: 32px;
+}
+.import-review > .panel {
+  gap: 20px;
+  animation: pull 0.8s var(--ease) 0.15s backwards;
+}
+.is-arriving {
+  animation: arrive 1.2s var(--ease) backwards;
+}
+
+@media (max-width: 980px) {
+  .import-review {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .import-page {
+    min-height: calc(100dvh - 176px);
+  }
+  .import-start,
+  .import-stage {
+    padding: 8px var(--gutter) 24px;
+  }
+  .import-start .say {
+    margin-bottom: 24px;
+  }
+  .link-form {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 6px 10px 10px 20px;
+  }
+  .link-form input {
+    font-size: 20px;
+  }
+  .link-form .btn {
+    grid-column: 1 / -1;
+    margin-left: -10px;
+    min-height: 56px;
+  }
+  .import-options > .btn {
+    width: 100%;
+  }
+  .import-review {
+    padding: 8px var(--gutter) 16px;
+  }
+  .import-review > .panel {
+    margin: 0 -8px;
+  }
+}
